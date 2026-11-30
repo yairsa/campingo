@@ -609,7 +609,11 @@ def parse_comp(text):
 # ---------------------------------------------------------------- git
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8")
+    # CREATE_NO_WINDOW: the task runs under pythonw (no console), so without it every git call
+    # opened its own empty Windows Terminal window that never closed (Yair, 30/11/2026).
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, encoding="utf-8",
+                          creationflags=flags)
 
 
 def data_changed_beyond_timestamps():
